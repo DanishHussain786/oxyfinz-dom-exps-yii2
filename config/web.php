@@ -15,6 +15,10 @@ $config = [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'xMCM2Z36lNZ3tHkSh2v_dk5G855yi5yZ',
+            // 'cookieValidationKey' => 'db3fa8547aa0483ce3033cad0e1cacf0',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ],
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
@@ -47,14 +51,28 @@ $config = [
             'enableStrictParsing' => true, // Set to true for strict REST-only routing
             'showScriptName' => false,
             'rules' => [
-                'class' => 'yii\rest\UrlRule',
-                'controller' => ['v1/expenes'], // Using versioning
-                'pluralize' => true, // Optional: keeps URLs as-is (task instead of tasks)
-                'extraPatterns' => [
-                    'GET search' => 'search', // Custom action
+                // RESTful API routes
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/expense', // Using versioning
+                    'pluralize' => false, // Optional: keeps URLs as-is (task instead of tasks)
+                    'extraPatterns' => [
+                        'GET search' => 'search', // Custom action
+                        'POST custom' => 'custom-create',
+                    ],
                 ],
+                // 'controller' => 'v1/expense', // Using versioning
+
+                // Regular routes (optional)
+                // 'GET /' => 'site/index',
+                // 'GET about' => 'site/about',
             ],
         ],
+        // 'request' => [
+        //     'parsers' => [
+        //         'application/json' => 'yii\web\JsonParser',
+        //     ],
+        // ],
     ],
     'params' => $params,
 ];

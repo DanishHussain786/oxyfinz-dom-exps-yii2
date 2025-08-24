@@ -8,7 +8,7 @@
   *  @since   2024-04-01
  **/
 
-namespace app\controllers;
+namespace app\controllers\api;
 
 use yii\rest\ActiveController;
 use yii\web\Response;
@@ -32,7 +32,7 @@ class ExpenseController extends ActiveController {
       'class' => Cors::class,
       'cors' => [
         'Origin' => ['*'],
-        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
+        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         'Access-Control-Request-Headers' => ['*'],
         'Access-Control-Allow-Credentials' => null,
         'Access-Control-Max-Age' => 86400,
@@ -68,9 +68,9 @@ class ExpenseController extends ActiveController {
 
   public function prepareDataProvider() {
     return new ActiveDataProvider([
-      'query' => Task::find(),
+      'query' => Expense::find(),
       'pagination' => [
-        'pageSize' => 20,
+        'pageSize' => 10,
       ],
       'sort' => [
         'defaultOrder' => [
@@ -83,7 +83,7 @@ class ExpenseController extends ActiveController {
   // Custom action example
   public function actionSearch($keyword) {
     return new ActiveDataProvider([
-      'query' => Task::find()
+      'query' => Expense::find()
         ->where(['like', 'title', $keyword])
         ->orWhere(['like', 'description', $keyword]),
     ]);
@@ -91,7 +91,7 @@ class ExpenseController extends ActiveController {
 
   // Override action to customize response
   public function actionCreate() {
-    $model = new Task();
+    $model = new Expense();
     $model->load(\Yii::$app->request->post(), '');
 
     if ($model->save()) {
