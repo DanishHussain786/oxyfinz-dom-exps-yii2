@@ -1,15 +1,16 @@
 <?php
 
- /**
-  *  @author  DANISH HUSSAIN <danishhussain9525@hotmail.com>
-  *  @link    Author Github: https://github.com/DanishHussain786
-  *  @link    Author Website: https://danish-hussain.vercel.app/
-  *  @link    Author LinkedIn: https://pk.linkedin.com/in/danish-hussain-285345123
-  *  @since   2024-04-01
+/**
+ *  @author  DANISH HUSSAIN <danishhussain9525@hotmail.com>
+ *  @link    Author Github: https://github.com/DanishHussain786
+ *  @link    Author Website: https://danish-hussain.vercel.app/
+ *  @link    Author LinkedIn: https://pk.linkedin.com/in/danish-hussain-285345123
+ *  @since   2024-04-01
  **/
 
 namespace app\controllers\api;
 
+use app\components\JwtAuth;
 use yii\rest\ActiveController;
 use yii\web\Response;
 use yii\filters\ContentNegotiator;
@@ -25,7 +26,7 @@ class ExpenseController extends ActiveController {
     $behaviors = parent::behaviors();
 
     // Remove authentication filter for public APIs (optional)
-    unset($behaviors['authenticator']);
+    // unset($behaviors['authenticator']);
 
     // Add CORS support
     $behaviors['cors'] = [
@@ -49,9 +50,14 @@ class ExpenseController extends ActiveController {
     ];
 
     // Add authentication filter (optional)
+    // $behaviors['authenticator'] = [
+    //   'class' => HttpBearerAuth::class,
+    //   'except' => ['options', 'index', 'view'], // Public actions
+    // ];
+
     $behaviors['authenticator'] = [
-      'class' => HttpBearerAuth::class,
-      'except' => ['options', 'index', 'view'], // Public actions
+      'class' => JwtAuth::class,
+      'except' => ['options', 'index', 'view'], // Allow unauthenticated access to GET
     ];
 
     return $behaviors;
@@ -90,16 +96,34 @@ class ExpenseController extends ActiveController {
   }
 
   // Override action to customize response
+  // public function actionCreate() {
+  //   $model = new Expense();
+  //   $model->load(\Yii::$app->request->post(), '');
+
+  //   if ($model->save()) {
+  //     \Yii::$app->response->setStatusCode(201);
+  //     return $model;
+  //   } else {
+  //     \Yii::$app->response->setStatusCode(422);
+  //     return $model->errors;
+  //   }
+  // }
+
   public function actionCreate() {
     $model = new Expense();
     $model->load(\Yii::$app->request->post(), '');
-
     if ($model->save()) {
       \Yii::$app->response->setStatusCode(201);
-      return $model;
-    } else {
-      \Yii::$app->response->setStatusCode(422);
-      return $model->errors;
+      return $model;  // success response format applied
+    }
+    else {
+      // validation failed
+      \Yii::$app->response->statusCode = 422;
+      return [
+        'success' => false,
+        'data' => null,
+        'error' => $model->errors,
+      ];
     }
   }
 }

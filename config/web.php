@@ -56,23 +56,10 @@ $config = [
                     'class' => 'yii\rest\UrlRule',
                     'controller' => 'api/expense', // Using versioning
                     'pluralize' => false, // Optional: keeps URLs as-is (task instead of tasks)
-                    'extraPatterns' => [
-                        'GET search' => 'search', // Custom action
-                        'POST custom' => 'custom-create',
-                    ],
                 ],
-                // 'controller' => 'v1/expense', // Using versioning
-
-                // Regular routes (optional)
-                // 'GET /' => 'site/index',
-                // 'GET about' => 'site/about',
+                'POST api/login' => 'api/login/index',
             ],
         ],
-        // 'request' => [
-        //     'parsers' => [
-        //         'application/json' => 'yii\web\JsonParser',
-        //     ],
-        // ],
     ],
     'params' => $params,
 ];
