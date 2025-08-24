@@ -14,7 +14,7 @@ class m250824_064728_create_users_table extends Migration
     {
         $this->createTable('{{%users}}', [
             'id' => $this->primaryKey(),
-            'fill_name' => $this->string(255)->notNull(),
+            'full_name' => $this->string(255)->notNull(),
             'email' => $this->string(255)->notNull(),
             'password' => $this->string(255)->notNull(),
             'created_at' => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP'),

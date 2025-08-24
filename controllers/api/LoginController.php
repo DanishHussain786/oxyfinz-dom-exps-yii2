@@ -31,7 +31,7 @@ class LoginController extends ApiController {
       return $this->errorResponse('Email and password are required.', 401);
     }
 
-    $user = User::findOne(['email' => $request['email']]);
+    $user = User::findOne(['email' => $email]);
     if (!$user || !Yii::$app->getSecurity()->validatePassword($password, $user->password_hash)) {
       return $this->errorResponse('Invalid credentials.', 401);
     }
