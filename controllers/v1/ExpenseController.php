@@ -1,0 +1,105 @@
+<?php
+
+ /**
+  *  @author  DANISH HUSSAIN <danishhussain9525@hotmail.com>
+  *  @link    Author Github: https://github.com/DanishHussain786
+  *  @link    Author Website: https://danish-hussain.vercel.app/
+  *  @link    Author LinkedIn: https://pk.linkedin.com/in/danish-hussain-285345123
+  *  @since   2024-04-01
+ **/
+
+namespace app\controllers;
+
+use yii\rest\ActiveController;
+use yii\web\Response;
+use yii\filters\ContentNegotiator;
+use yii\filters\auth\HttpBearerAuth;
+use yii\filters\Cors;
+use yii\data\ActiveDataProvider;
+use app\models\Expense;
+
+class ExpenseController extends ActiveController {
+  public $modelClass = 'app\models\Expense'; // The model it will manage
+
+  public function behaviors() {
+    $behaviors = parent::behaviors();
+
+    // Remove authentication filter for public APIs (optional)
+    unset($behaviors['authenticator']);
+
+    // Add CORS support
+    $behaviors['cors'] = [
+      'class' => Cors::class,
+      'cors' => [
+        'Origin' => ['*'],
+        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
+        'Access-Control-Request-Headers' => ['*'],
+        'Access-Control-Allow-Credentials' => null,
+        'Access-Control-Max-Age' => 86400,
+        'Access-Control-Expose-Headers' => [],
+      ],
+    ];
+
+    // Content negotiator
+    $behaviors['contentNegotiator'] = [
+      'class' => ContentNegotiator::class,
+      'formats' => [
+        'application/json' => Response::FORMAT_JSON,
+      ],
+    ];
+
+    // Add authentication filter (optional)
+    $behaviors['authenticator'] = [
+      'class' => HttpBearerAuth::class,
+      'except' => ['options', 'index', 'view'], // Public actions
+    ];
+
+    return $behaviors;
+  }
+
+  public function actions() {
+    $actions = parent::actions();
+
+    // Customize the data provider preparation
+    $actions['index']['prepareDataProvider'] = [$this, 'prepareDataProvider'];
+
+    return $actions;
+  }
+
+  public function prepareDataProvider() {
+    return new ActiveDataProvider([
+      'query' => Task::find(),
+      'pagination' => [
+        'pageSize' => 20,
+      ],
+      'sort' => [
+        'defaultOrder' => [
+          'created_at' => SORT_DESC,
+        ]
+      ],
+    ]);
+  }
+
+  // Custom action example
+  public function actionSearch($keyword) {
+    return new ActiveDataProvider([
+      'query' => Task::find()
+        ->where(['like', 'title', $keyword])
+        ->orWhere(['like', 'description', $keyword]),
+    ]);
+  }
+
+  // Override action to customize response
+  public function actionCreate() {
+    $model = new Task();
+    $model->load(\Yii::$app->request->post(), '');
+
+    if ($model->save()) {
+      \Yii::$app->response->setStatusCode(201);
+      return $model;
+    } else {
+      \Yii::$app->response->setStatusCode(422);
+      return $model->errors;
+    }
+  }
+}

@@ -44,10 +44,15 @@ $config = [
         'db' => $db,
         'urlManager' => [
             'enablePrettyUrl' => true,
+            'enableStrictParsing' => true, // Set to true for strict REST-only routing
             'showScriptName' => false,
-            'enableStrictParsing' => false, // Set to true for strict REST-only routing
             'rules' => [
-                // ['class' => 'yii\rest\UrlRule', 'controller' => 'api-expense'],
+                'class' => 'yii\rest\UrlRule',
+                'controller' => ['v1/expenes'], // Using versioning
+                'pluralize' => true, // Optional: keeps URLs as-is (task instead of tasks)
+                'extraPatterns' => [
+                    'GET search' => 'search', // Custom action
+                ],
             ],
         ],
     ],
