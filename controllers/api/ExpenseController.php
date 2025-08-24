@@ -95,6 +95,18 @@ class ExpenseController extends ActiveController {
     ]);
   }
 
+  public function actionIndex() {
+    echo "<pre>";
+    echo "deeee expenses" . "<br>";
+    print_r($expenses);
+    echo "</pre>";
+    exit("@@@@");
+    $expenses = Expense::find()->all();
+
+
+    return $this->successResponse($expenses, 'Expenses retrieved successfully');
+  }
+
   // Override action to customize response
   // public function actionCreate() {
   //   $model = new Expense();
@@ -109,21 +121,31 @@ class ExpenseController extends ActiveController {
   //   }
   // }
 
+  // public function actionCreate() {
+  //   $model = new Expense();
+  //   $model->load(\Yii::$app->request->post(), '');
+  //   if ($model->save()) {
+  //     \Yii::$app->response->setStatusCode(201);
+  //     return $model;  // success response format applied
+  //   } else {
+  //     // validation failed
+  //     \Yii::$app->response->statusCode = 422;
+  //     return [
+  //       'success' => false,
+  //       'data' => null,
+  //       'error' => $model->errors,
+  //     ];
+  //   }
+  // }
+
   public function actionCreate() {
     $model = new Expense();
     $model->load(\Yii::$app->request->post(), '');
-    if ($model->save()) {
-      \Yii::$app->response->setStatusCode(201);
-      return $model;  // success response format applied
+
+    if ($model->validate() && $model->save()) {
+      return $this->successResponse($model, 'Expense created successfully', 201);
     }
-    else {
-      // validation failed
-      \Yii::$app->response->statusCode = 422;
-      return [
-        'success' => false,
-        'data' => null,
-        'error' => $model->errors,
-      ];
-    }
+
+    return $this->errorResponse('Validation failed', 400, $model->errors);
   }
 }
