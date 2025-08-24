@@ -32,7 +32,7 @@ class LoginController extends ApiController {
     }
 
     $user = User::findOne(['email' => $email]);
-    if (!$user || !Yii::$app->getSecurity()->validatePassword($password, $user->password_hash)) {
+    if (!$user || !Yii::$app->getSecurity()->validatePassword($password, $user->password)) {
       return $this->errorResponse('Invalid credentials.', 401);
     }
 

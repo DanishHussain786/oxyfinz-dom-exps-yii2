@@ -4,8 +4,6 @@ namespace app\models;
 
 class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface {
     public $id;
-    public $email;
-    public $password;
     public $authKey;
     public $accessToken;
 
@@ -13,24 +11,24 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface {
         return '{{%users}}'; // or your custom table
     }
 
-    private static $users = [
-        '100' => [
-            'id' => '100',
-            'full_name' => 'Admin',
-            'email' => 'admin',
-            'password' => 'admin',
-            'authKey' => 'test100key',
-            'accessToken' => '100-token',
-        ],
-        '101' => [
-            'id' => '101',
-            'full_name' => 'Demo',
-            'email' => 'demo',
-            'password' => 'demo',
-            'authKey' => 'test101key',
-            'accessToken' => '101-token',
-        ],
-    ];
+    // private static $users = [
+    //     '100' => [
+    //         'id' => '100',
+    //         'full_name' => 'Admin',
+    //         'email' => 'admin',
+    //         'password' => 'admin',
+    //         'authKey' => 'test100key',
+    //         'accessToken' => '100-token',
+    //     ],
+    //     '101' => [
+    //         'id' => '101',
+    //         'full_name' => 'Demo',
+    //         'email' => 'demo',
+    //         'password' => 'demo',
+    //         'authKey' => 'test101key',
+    //         'accessToken' => '101-token',
+    //     ],
+    // ];
 
 
     /**
