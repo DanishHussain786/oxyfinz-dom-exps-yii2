@@ -53,7 +53,7 @@ $config = [
             'enableStrictParsing' => true, // Set to true for strict REST-only routing
             'showScriptName' => false,
             'rules' => [
-                // RESTful API routes   
+                // RESTful API routes
                 [
                     'class' => 'yii\rest\UrlRule',
                     'controller' => ['api/expenses'], // Using versioning

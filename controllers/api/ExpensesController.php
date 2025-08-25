@@ -21,6 +21,7 @@ use yii\data\ActiveDataProvider;
 use app\models\Expense;
 use app\components\ApiController;
 use yii\web\UploadedFile;
+use yii\web\NotFoundHttpException;
 
 class ExpensesController extends ApiController {
   public $modelClass = 'app\models\Expense'; // The model it will manage
@@ -70,7 +71,7 @@ class ExpensesController extends ApiController {
     $actions = parent::actions();
 
     // Customize the data provider preparation
-    $actions['index']['prepareDataProvider'] = [$this, 'prepareDataProvider'];
+    // $actions['index']['prepareDataProvider'] = [$this, 'prepareDataProvider'];
 
     return $actions;
   }
@@ -99,8 +100,24 @@ class ExpensesController extends ApiController {
   }
 
   public function actionIndex() {
-    $expenses = Expense::find()->all();
-    return $this->successResponse($expenses, 'Expenses retrieved successfully');
+    $dataProvider = new ActiveDataProvider([
+      'query' => Expense::find(),
+      'pagination' => ['pageSize' => 10],
+      'sort' => ['defaultOrder' => ['created_at' => SORT_DESC]],
+    ]);
+
+    $models = $dataProvider->getModels();
+    $expensesArray = array_map(fn($model) => $model->toArray(), $models);
+
+    return $this->successResponse([
+      'data' => $expensesArray,
+      'pagination' => [
+        'totalCount' => $dataProvider->getTotalCount(),
+        'pageCount' => $dataProvider->getPagination()->getPageCount(),
+        'currentPage' => $dataProvider->getPagination()->getPage() + 1,
+        'perPage' => $dataProvider->getPagination()->getPageSize(),
+      ],
+    ], 'Expenses retrieved successfully');
   }
 
   public function actionCreate() {
@@ -132,34 +149,63 @@ class ExpensesController extends ApiController {
     return $this->errorResponse('Failed to save expense.', 500);
   }
 
-  // Override action to customize response
-  // public function actionCreate() {
-  //   $model = new Expense();
-  //   $model->load(\Yii::$app->request->post(), '');
+  public function actionUpdate($id) {
+    exit("deeeeee");
+    $model = Expense::findOne($id);
+    if (!$model) {
+      // return $this->errorResponse("Expense with ID $id not found.", 404);
+      throw new NotFoundHttpException("Expense with ID $id not found.");
+    }
 
-  //   if ($model->save()) {
-  //     \Yii::$app->response->setStatusCode(201);
-  //     return $model;
-  //   } else {
-  //     \Yii::$app->response->setStatusCode(422);
-  //     return $model->errors;
-  //   }
-  // }
+    $request = Yii::$app->request;
 
-  // public function actionCreate() {
-  //   $model = new Expense();
-  //   $model->load(\Yii::$app->request->post(), '');
-  //   if ($model->save()) {
-  //     \Yii::$app->response->setStatusCode(201);
-  //     return $model;  // success response format applied
-  //   } else {
-  //     // validation failed
-  //     \Yii::$app->response->statusCode = 422;
-  //     return [
-  //       'success' => false,
-  //       'data' => null,
-  //       'error' => $model->errors,
-  //     ];
-  //   }
-  // }
+    // Load only fields present in the request
+    $attributes = [];
+    if ($title = $request->post('title', null)) {
+      $attributes['title'] = $title;
+    }
+    if ($description = $request->post('description', null)) {
+      $attributes['description'] = $description;
+    }
+
+    // Update attributes only if present in request
+    if (!empty($attributes)) {
+      $model->setAttributes($attributes);
+    }
+
+    // Handle optional file upload (if multipart/form-data used)
+    $file = UploadedFile::getInstanceByName('receipt_file');
+    if ($file) {
+      // Validate file type (optional)
+      if (!in_array($file->extension, ['jpg', 'jpeg', 'png', 'gif', 'pdf'])) {
+        return $this->errorResponse('Invalid file type. Allowed: jpg, jpeg, png, gif, pdf', 422);
+      }
+
+      // Save file to desired location
+      $fileName = 'receipt_' . time() . '.' . $file->extension;
+      $filePath = Yii::getAlias('@webroot/uploads/') . $fileName;
+      if (!$file->saveAs($filePath)) {
+        return $this->errorResponse('Failed to save uploaded file.', 500);
+      }
+
+      // Set new filename/path to model attribute
+      $model->receipt_file = $fileName;
+    }
+
+    // Validate only the updated attributes + receipt_file if updated
+    $validateAttributes = array_keys($attributes);
+    if ($file) {
+      $validateAttributes[] = 'receipt_file';
+    }
+
+    if (!$model->validate($validateAttributes)) {
+      return $this->errorResponse($model->getFirstErrors(), 422);
+    }
+
+    if ($model->save(false)) { // false skips validation (already done)
+      return $this->successResponse($model, 'Expense updated successfully');
+    } else {
+      return $this->errorResponse('Failed to update expense.', 500);
+    }
+  }
 }
