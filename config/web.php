@@ -25,7 +25,9 @@ $config = [
         ],
         'user' => [
             'identityClass' => 'app\models\User',
-            'enableAutoLogin' => true,
+            // 'enableAutoLogin' => true,
+            'enableSession' => false, // for stateless JWT APIs
+            'loginUrl' => null,       // avoids redirect to login page
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
@@ -51,13 +53,14 @@ $config = [
             'enableStrictParsing' => true, // Set to true for strict REST-only routing
             'showScriptName' => false,
             'rules' => [
-                // RESTful API routes
+                // RESTful API routes   
                 [
                     'class' => 'yii\rest\UrlRule',
-                    'controller' => 'api/expense', // Using versioning
+                    'controller' => ['api/expenses'], // Using versioning
                     'pluralize' => false, // Optional: keeps URLs as-is (task instead of tasks)
                 ],
-                'POST api/login' => 'api/login/index',
+                'GET api/profile' => 'api/user/profile',
+                'POST api/login' => 'api/auth/index',
             ],
         ],
     ],

@@ -1,35 +1,24 @@
 <?php
 
+/**
+ *  @author  DANISH HUSSAIN <danishhussain9525@hotmail.com>
+ *  @link    Author Github: https://github.com/DanishHussain786
+ *  @link    Author Website: https://danish-hussain.vercel.app/
+ *  @link    Author LinkedIn: https://pk.linkedin.com/in/danish-hussain-285345123
+ *  @since   2024-04-01
+ **/
+
 namespace app\models;
 
+use Yii;
+
 class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface {
-    public $id;
     public $authKey;
     public $accessToken;
 
     public static function tableName() {
         return '{{%users}}'; // or your custom table
     }
-
-    // private static $users = [
-    //     '100' => [
-    //         'id' => '100',
-    //         'full_name' => 'Admin',
-    //         'email' => 'admin',
-    //         'password' => 'admin',
-    //         'authKey' => 'test100key',
-    //         'accessToken' => '100-token',
-    //     ],
-    //     '101' => [
-    //         'id' => '101',
-    //         'full_name' => 'Demo',
-    //         'email' => 'demo',
-    //         'password' => 'demo',
-    //         'authKey' => 'test101key',
-    //         'accessToken' => '101-token',
-    //     ],
-    // ];
-
 
     /**
      * {@inheritdoc}
@@ -41,16 +30,6 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface {
     /**
      * {@inheritdoc}
      */
-    // public static function findIdentityByAccessToken($token, $type = null) {
-    //     foreach (self::$users as $user) {
-    //         if ($user['accessToken'] === $token) {
-    //             return new static($user);
-    //         }
-    //     }
-
-    //     return null;
-    // }
-
     public static function findIdentityByAccessToken($token, $type = null) {
         try {
             $payload = \Firebase\JWT\JWT::decode($token, new \Firebase\JWT\Key(Yii::$app->params['jwtSecretKey'], 'HS256'));

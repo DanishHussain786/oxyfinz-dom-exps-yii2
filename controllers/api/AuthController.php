@@ -17,14 +17,39 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use yii\web\UnauthorizedHttpException;
 use app\components\ApiController;
+use yii\helpers\Url;
+use app\components\CustomHttpBearerAuth;
 
-class LoginController extends ApiController {
+class AuthController extends ApiController {
   public $enableCsrfValidation = false;
   // public $modelClass = 'app\models\User'; // The model it will manage
 
-  public function actionIndex() {
-    // $request = Yii::$app->request->post();
+  // Use Bearer Token Authentication (JWT)
+  public function behaviors() {
+    $behaviors = parent::behaviors();
 
+    unset($behaviors['authenticator']);
+
+    // Add CORS filter first
+    $behaviors['corsFilter'] = [
+      'class' => \yii\filters\Cors::class,
+      'cors' => [
+        'Origin' => ['http://localhost:8000'],
+        'Access-Control-Allow-Credentials' => true,
+        'Access-Control-Request-Method' => ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE'],
+        'Access-Control-Request-Headers' => ['*'],
+        'Access-Control-Allow-Headers' => ['Authorization', 'Content-Type', 'X-Requested-With', 'X-CSRF-TOKEN'],
+      ],
+    ];
+
+    $behaviors['authenticator'] = [
+      'class' => CustomHttpBearerAuth::class,
+      'except' => ['options', 'index'],
+    ];
+    return $behaviors;
+  }
+
+  public function actionIndex() {
     $email = Yii::$app->request->post('email');
     $password = Yii::$app->request->post('password');
     if (!$email || !$password) {
@@ -57,6 +82,11 @@ class LoginController extends ApiController {
         'email' => $user->email,
         'username' => $user->username ?? null,
       ],
+      'redirect_url' => Url::to(['/api/expense'], true),
     ], 'User is logged-in successful.', 200);
+  }
+
+  public function actionOptions($id = null) {
+    return $this->asJson(['status' => 'ok']);
   }
 }

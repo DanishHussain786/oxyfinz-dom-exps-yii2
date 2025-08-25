@@ -11,6 +11,7 @@
 namespace app\controllers\api;
 
 use app\components\JwtAuth;
+use Yii;
 use yii\rest\ActiveController;
 use yii\web\Response;
 use yii\filters\ContentNegotiator;
@@ -18,8 +19,10 @@ use yii\filters\auth\HttpBearerAuth;
 use yii\filters\Cors;
 use yii\data\ActiveDataProvider;
 use app\models\Expense;
+use app\components\ApiController;
+use yii\web\UploadedFile;
 
-class ExpenseController extends ActiveController {
+class ExpensesController extends ApiController {
   public $modelClass = 'app\models\Expense'; // The model it will manage
 
   public function behaviors() {
@@ -96,15 +99,37 @@ class ExpenseController extends ActiveController {
   }
 
   public function actionIndex() {
-    echo "<pre>";
-    echo "deeee expenses" . "<br>";
-    print_r($expenses);
-    echo "</pre>";
-    exit("@@@@");
     $expenses = Expense::find()->all();
-
-
     return $this->successResponse($expenses, 'Expenses retrieved successfully');
+  }
+
+  public function actionCreate() {
+    $model = new Expense();
+
+    $model->load(Yii::$app->request->post(), '');
+    $model->receipt_file_upload = UploadedFile::getInstanceByName('receipt_file');
+
+    if (!$model->receipt_file_upload) {
+      return $this->errorResponse('Receipt file is required.', 422);
+    }
+
+    if (!$model->validate()) { // Validate model (title, description, file)
+      return $this->errorResponse($model->getErrors(), 422);
+    }
+
+    $filePath = $model->uploadReceiptFile(); // Upload file
+    if (!$filePath) {
+      return $this->errorResponse('Failed to upload receipt file.', 500);
+    }
+
+    $model->receipt_file = $filePath; // Save file path in the model
+
+    // Save record to DB
+    if ($model->save(false)) {  // skip validation, already validated
+      return $this->successResponse($model, 'Expense is created successfully.');
+    }
+
+    return $this->errorResponse('Failed to save expense.', 500);
   }
 
   // Override action to customize response
@@ -137,15 +162,4 @@ class ExpenseController extends ActiveController {
   //     ];
   //   }
   // }
-
-  public function actionCreate() {
-    $model = new Expense();
-    $model->load(\Yii::$app->request->post(), '');
-
-    if ($model->validate() && $model->save()) {
-      return $this->successResponse($model, 'Expense created successfully', 201);
-    }
-
-    return $this->errorResponse('Validation failed', 400, $model->errors);
-  }
 }

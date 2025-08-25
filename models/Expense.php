@@ -19,23 +19,6 @@ class Expense extends ActiveRecord {
     return '{{%expenses}}'; // or your custom table
   }
 
-  public function rules() {
-    return [
-      [['title', 'description', 'receipt_file'], 'required'],
-      [['title'], 'string', 'max' => 100],
-      [['description'], 'string', 'max' => 200],
-      [['receipt_file'], 'image'],
-      [['due_date'], 'date', 'format' => 'php:Y-m-d'],
-
-      //   return $rules = array(
-      //   'update_id'     => [$mode == 'create' ? 'nullable' : 'required', 'exists:expenses,id'],
-      //   'title'         => [$mode == 'create' ? 'required' : 'nullable', 'string', 'max:100'],
-      //   'description'   => [$mode == 'create' ? 'required' : 'nullable', 'string', 'max:200'],
-      //   'receipt_file'  => [$mode == 'create' ? 'required' : 'nullable', 'image', 'mimes:jpeg,png,jpg,svg', 'max:2048'],
-      // );
-    ];
-  }
-
   public function behaviors() {
     return [
       [
@@ -59,11 +42,44 @@ class Expense extends ActiveRecord {
     ];
   }
 
-  // public function extraFields() {
-  //   return [
-  //     'creator' => function ($model) {
-  //       return $model->creator->username; // Example of relation
-  //     },
-  //   ];
-  // }
+  /**
+   * @var UploadedFile
+   */
+  public $receipt_file_upload;
+
+  public function rules() {
+    return [
+      [['title', 'description'], 'required'],
+      [['title'], 'string', 'max' => 100],
+      [['description'], 'string', 'max' => 200],
+      [['receipt_file_upload'], 'file', 'skipOnEmpty' => false, 'extensions' => 'png, jpg, jpeg'],
+    ];
+  }
+
+  public function attributeLabels() {
+    return [
+      'receipt_file_upload' => 'Receipt File',
+    ];
+  }
+
+  /**
+   * Upload the file and save it to public directory
+   * @return bool|string File path or false on failure
+   */
+  public function uploadReceiptFile() {
+    if ($this->validate(['receipt_file_upload'])) {
+      $dir = \Yii::getAlias('@webroot/uploads/receipts/');
+      if (!file_exists($dir)) {
+        mkdir($dir, 0777, true);
+      }
+
+      $fileName = uniqid('receipt_') . '.' . $this->receipt_file_upload->extension;
+      $filePath = $dir . $fileName;
+      if ($this->receipt_file_upload->saveAs($filePath)) {
+        // Save relative path for DB (adjust as needed)
+        return 'uploads/receipts/' . $fileName;
+      }
+    }
+    return false;
+  }
 }
