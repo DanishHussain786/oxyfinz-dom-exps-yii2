@@ -44,12 +44,12 @@ class AuthController extends ApiController {
 
     $behaviors['authenticator'] = [
       'class' => CustomHttpBearerAuth::class,
-      'except' => ['options', 'index'],
+      'except' => ['options', 'login'],
     ];
     return $behaviors;
   }
 
-  public function actionIndex() {
+  public function actionLogin() {
     $email = Yii::$app->request->post('email');
     $password = Yii::$app->request->post('password');
     if (!$email || !$password) {
@@ -84,9 +84,5 @@ class AuthController extends ApiController {
       ],
       'redirect_url' => Url::to(['/api/expense'], true),
     ], 'User is logged-in successful.', 200);
-  }
-
-  public function actionOptions($id = null) {
-    return $this->asJson(['status' => 'ok']);
   }
 }

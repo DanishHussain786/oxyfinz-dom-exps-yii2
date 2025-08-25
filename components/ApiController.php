@@ -63,20 +63,6 @@ class ApiController extends Controller {
   }
 
   /**
-   * Override to format all successful responses
-   * @param mixed $data
-   * @return array
-   */
-  // public function serializeData($data) {
-  //   // Wrap your response into a standard format
-  //   return [
-  //     'success' => true,
-  //     'data' => $data,
-  //     'error' => null,
-  //   ];
-  // }
-
-  /**
    * Override beforeAction to catch exceptions and format errors uniformly
    */
   public function beforeAction($action) {

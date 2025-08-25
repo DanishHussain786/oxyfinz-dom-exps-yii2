@@ -27,7 +27,7 @@ class UserController extends ApiController {
     $behaviors['corsFilter'] = [
       'class' => \yii\filters\Cors::class,
       'cors' => [
-        'Origin' => ['http://localhost:8000'],
+        'Origin' => ['*'],
         'Access-Control-Allow-Credentials' => true,
         'Access-Control-Request-Method' => ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE'],
         'Access-Control-Request-Headers' => ['*'],

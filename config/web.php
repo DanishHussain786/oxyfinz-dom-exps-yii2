@@ -60,7 +60,8 @@ $config = [
                     'pluralize' => false, // Optional: keeps URLs as-is (task instead of tasks)
                 ],
                 'GET api/profile' => 'api/user/profile',
-                'POST api/login' => 'api/auth/index',
+                'POST api/login' => 'api/auth/login',
+                'POST api/expenses_receipt' => 'api/expenses/update-receipt',
             ],
         ],
     ],
